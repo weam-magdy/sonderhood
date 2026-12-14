@@ -814,7 +814,8 @@ export const HOME_HEADLINE = 'Therapy & psychotherapy in New Cairo, face to face
 
 // The cookie notice (src/components/ConsentBanner.js, also drawn into every page by
 // scripts/prerender.mjs), followed by a link to the privacy policy.
-export const CONSENT_TEXT = 'We would like to use Google Analytics to see which pages help visitors and how many of them contact us, never what anyone writes. It sets cookies, and it stays off unless you accept.'
+// Changing what it asks for? Raise CONSENT_VERSION in src/analytics.js (and v in public/index.html).
+export const CONSENT_TEXT = 'We would like to use Google Analytics to see which pages help visitors and how many of them contact us, and Google Ads to see which of our ads led to a message, never what anyone writes. They set cookies, and they stay off unless you accept.'
 
 export const INTROS = {
     services: 'The Sonder Hood offers psychotherapy for adults, couples, families, teenagers and children, face to face at our therapy center in New Cairo or online by secure video call from anywhere in Egypt. Choose a service to see how it works, which of our therapists offer it and answers to common questions.',
@@ -852,11 +853,12 @@ export const PRIVACY = [
         text: [`${SITE.name} is a psychotherapy practice at ${SITE.address.display}. For any question about your information, email ${SITE.email} or message us on WhatsApp at ${SITE.phoneDisplay}.`],
     },
     {
-        title: 'Analytics, only if you accept',
+        title: 'Analytics and ad measurement, only if you accept',
         text: [
             'If you accept the notice at the bottom of the page, we use Google Analytics to count visits and see which pages people read, the general area they visit from (city or country), their device and browser, and how they found us. It also records when someone taps WhatsApp, our phone number or a form\'s send button, by channel only. It does not receive your name, your phone number or anything you type into our forms or our therapist finder.',
             'Google Analytics sets two cookies for this, _ga and _ga_542B109XJK, which last up to 13 months. It deletes visit-level data after 14 months; overall totals in its reports are kept longer. Google may process this data outside Egypt.',
-            'We use Google Analytics only with your consent. If you decline, it does not load at all. You can change your choice at any time with "Cookie settings" at the bottom of every page or the button at the end of this page, and we ask again after 12 months.',
+            'We also advertise on Google search. If you accept, Google Ads is told when someone taps WhatsApp, our phone number or a form\'s send button, so we can see which of our ads lead to messages. It receives the same taps as Google Analytics and nothing you type. We do not use it to show you ads on other websites and we build no advertising audiences. Google Ads sets the cookie _gcl_au, and _gcl_aw if you arrived from one of our ads; both last up to 90 days.',
+            'We use Google Analytics and Google Ads only with your consent. If you decline, neither loads at all. You can change your choice at any time with "Cookie settings" at the bottom of every page or the button at the end of this page, and we ask again after 12 months.',
         ],
     },
     {
@@ -946,7 +948,7 @@ export const PAGES = {
     privacy: {
         path: '/privacy',
         title: `Privacy Policy${BRAND}`,
-        description: 'What The Sonder Hood\'s website collects, why, and how to ask us to see or delete it: analytics only with your consent, WhatsApp messages and newsletter emails.',
+        description: 'What The Sonder Hood\'s website collects, why, and how to ask us to see or delete it: analytics and ad measurement only with your consent, WhatsApp messages and newsletter emails.',
     },
     notFound: {
         path: '/404',

@@ -4,7 +4,15 @@
 // the footer or /privacy. Page views are sent by useSeo once a page has its title,
 // and WhatsApp, phone and form opens are counted as leads by channel only. No form
 // or finder answers are ever sent, and page addresses keep only campaign tags.
+// Google Ads (account 619-335-1358) is told about the same taps, as the conversion
+// "WhatsApp, call or form tap", but only for visitors who accepted the notice that names
+// Google Ads (CONSENT_VERSION 2, from 14 Dec 2026): an older "accept" covered Analytics
+// only. Ads never gets ad_personalization, so no audiences, and enhanced conversions
+// are off in the account, so nothing typed into a form is sent.
 export const MEASUREMENT_ID = 'G-542B109XJK'
+export const ADS_ID = 'AW-18623895727'
+const ADS_LEAD = `${ADS_ID}/EtprCPaUp8wdEK-xyLBF`
+const CONSENT_VERSION = 2
 const CONSENT_KEY = 'sonderhood-analytics'
 const CONSENT_DAYS = 365
 const CAMPAIGN_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid', 'wbraid']
@@ -16,15 +24,22 @@ let loaded = false
 let lastPath = null
 let countedPath = null
 let sessionChoice = null
+let adsOn = false
 const disableKey = `ga-disable-${MEASUREMENT_ID}`
+
+function savedConsent()
+{
+    const saved = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null')
+    return saved && saved.choice && Date.now() - saved.date < CONSENT_DAYS * 864e5 ? saved : null
+}
 
 // 'granted', 'denied', or null when the visitor has not chosen (or chose over a year ago).
 export function getConsent()
 {
     try
     {
-        const saved = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null')
-        if (saved && saved.choice && Date.now() - saved.date < CONSENT_DAYS * 864e5) return saved.choice
+        const saved = savedConsent()
+        if (saved) return saved.choice
     }
     catch
     {
@@ -32,6 +47,30 @@ export function getConsent()
         // which may have been made on the prerendered notice before the app loaded.
     }
     return sessionChoice || window.sonderhoodChoice || null
+}
+
+// Google Ads needs an "accept" given to the notice that names it (CONSENT_VERSION).
+function adsConsent()
+{
+    if (sessionChoice) return sessionChoice === 'granted'
+    try
+    {
+        const saved = savedConsent()
+        return Boolean(saved && saved.choice === 'granted' && saved.v >= CONSENT_VERSION)
+    }
+    catch
+    {
+        // Storage blocked: only a choice made on this visit's notice counts.
+        return window.sonderhoodChoice === 'granted'
+    }
+}
+
+function startAds()
+{
+    if (adsOn) return
+    adsOn = true
+    window.gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted' })
+    window.gtag('config', ADS_ID, { allow_ad_personalization_signals: false })
 }
 
 function load()
@@ -52,13 +91,14 @@ function load()
     script.async = true
     script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
     document.head.appendChild(script)
+    if (adsConsent()) startAds()
 }
 
-// Google Analytics cookies are _ga and _ga_<id>, set on the site's root domain.
+// Google Analytics cookies are _ga and _ga_<id>, Google Ads' is _gcl_au / _gcl_aw, all on the site's root domain.
 function clearCookies()
 {
     const root = window.location.hostname.replace(/^www\./, '')
-    const names = document.cookie.split(';').map(cookie => cookie.trim().split('=')[0]).filter(name => /^_ga/.test(name))
+    const names = document.cookie.split(';').map(cookie => cookie.trim().split('=')[0]).filter(name => /^_g(a|cl_)/.test(name))
     for (const name of names)
     {
         for (const domain of ['', `; domain=${window.location.hostname}`, `; domain=.${root}`])
@@ -73,7 +113,7 @@ export function setConsent(choice)
     sessionChoice = choice
     try
     {
-        localStorage.setItem(CONSENT_KEY, JSON.stringify({ choice, date: Date.now() }))
+        localStorage.setItem(CONSENT_KEY, JSON.stringify({ choice, date: Date.now(), v: CONSENT_VERSION }))
     }
     catch
     {
@@ -84,6 +124,7 @@ export function setConsent(choice)
         const wasActive = loaded && !window[disableKey]
         window[disableKey] = false
         load()
+        startAds()
         if (!wasActive)
         {
             lastPath = null
@@ -93,6 +134,11 @@ export function setConsent(choice)
     else
     {
         window[disableKey] = true
+        if (adsOn)
+        {
+            adsOn = false
+            window.gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied' })
+        }
         clearCookies()
     }
 }
@@ -155,6 +201,7 @@ export function trackLead(method)
 {
     if (!active()) return
     window.gtag('event', 'generate_lead', { method })
+    if (adsOn) window.gtag('event', 'conversion', { send_to: ADS_LEAD })
 }
 
 // Called once before the app renders.

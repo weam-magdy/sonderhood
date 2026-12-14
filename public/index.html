@@ -24,7 +24,8 @@
       // The build draws the cookie notice into every page (scripts/prerender.mjs). This
       // hides it before the first paint for visitors who have already chosen (the same
       // record and 12 months as src/analytics.js), and its buttons store a choice the
-      // same way before the app has loaded; the app reads it when it starts.
+      // same way before the app has loaded; the app reads it when it starts. v: 2 is the
+      // notice that names Google Ads (CONSENT_VERSION in src/analytics.js).
       try {
         var saved = JSON.parse(localStorage.getItem('sonderhood-analytics') || 'null');
         if (saved && saved.choice && Date.now() - saved.date < 365 * 864e5) document.documentElement.className += ' consent-chosen';
@@ -33,7 +34,7 @@
       // replaces this function with its own (src/analytics.js).
       function sonderhoodChoose(choice) {
         window.sonderhoodChoice = choice;
-        try { localStorage.setItem('sonderhood-analytics', JSON.stringify({ choice: choice, date: Date.now() })); } catch (e) {}
+        try { localStorage.setItem('sonderhood-analytics', JSON.stringify({ choice: choice, date: Date.now(), v: 2 })); } catch (e) {}
         document.documentElement.className += ' consent-chosen';
       }
     </script>
