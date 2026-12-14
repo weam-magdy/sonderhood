@@ -869,7 +869,7 @@ export const PRIVACY = [
     },
     {
         title: 'WhatsApp, phone and email',
-        text: ['Our booking form, contact form and therapist finder do not store what you type or choose on this website. They prepare a message in WhatsApp, and it reaches us only when you send it. WhatsApp, run by Meta, handles that message under its own privacy policy. Calls and emails reach us directly.'],
+        text: ['Our booking form, contact form and therapist finder do not store what you type or choose on this website. They prepare a message in WhatsApp, and it reaches us only when you send it. If you came to this website from one of our Google ads, that message ends with "I found you on Google", so we know the ad worked; you can delete that line before sending, and nothing is stored on your device for it. WhatsApp, run by Meta, handles that message under its own privacy policy. Calls and emails reach us directly.'],
     },
     {
         title: 'Newsletter',
@@ -881,7 +881,7 @@ export const PRIVACY = [
     },
     {
         title: 'Updates',
-        text: ['We will update this page if anything changes. Last updated 2 November 2026.'],
+        text: ['We will update this page if anything changes. Last updated 14 December 2026.'],
     },
 ]
 

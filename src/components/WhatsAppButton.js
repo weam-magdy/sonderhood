@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux'
 import { selectAllServices } from '../seo/selectors'
 import { selectedTherapists } from '../app/therapists/therapistsSlice'
 import { DEFAULT_WHATSAPP_TEXT, DEFAULT_WHATSAPP_TEXT_AR, SERVICE_NAMES_AR, therapistSlug, whatsappUrl } from '../seo/meta.mjs'
-import { browserArabic } from '../utils/contact'
+import { browserArabic, withAdSource } from '../utils/contact'
 import { whatsappGlyph } from '../imgs/WhatsAppIcon'
 
 // Floating "chat on WhatsApp" button on every page. On a service or therapist
@@ -35,7 +35,7 @@ export default function WhatsAppButton()
     return (
         <a
             className='WhatsAppFloat'
-            href={whatsappUrl(text)}
+            href={whatsappUrl(withAdSource(text))}
             target='_blank'
             rel='noopener noreferrer'
             aria-label='Chat with The Sonder Hood on WhatsApp'

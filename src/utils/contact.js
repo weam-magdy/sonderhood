@@ -10,10 +10,23 @@ export function browserArabic()
     return /^ar\b/i.test(languages[0] || '')
 }
 
+// Google adds gclid (or gbraid / wbraid) to the address when someone clicks one of our
+// Google ads. Read once when the site loads and kept in memory for this visit only: no
+// cookie, no storage. Such visitors' WhatsApp messages end with a visible line saying so,
+// which they can delete, and Hana picks "Google search" under From ad when they book.
+const FROM_GOOGLE_AD = typeof window !== 'undefined' && /[?&](gclid|gbraid|wbraid)=/.test(window.location.search || '')
+
+export function withAdSource(text)
+{
+    if (!FROM_GOOGLE_AD) return text
+    const arabic = writesArabic([text], browserArabic())
+    return `${text || ''}\n\n${arabic ? 'لقيتكم على جوجل.' : 'I found you on Google.'}`.trim()
+}
+
 // A WhatsApp link with the first message in the visitor's language.
 export function chatUrl()
 {
-    return whatsappUrl(browserArabic() ? DEFAULT_WHATSAPP_TEXT_AR : DEFAULT_WHATSAPP_TEXT)
+    return whatsappUrl(withAdSource(browserArabic() ? DEFAULT_WHATSAPP_TEXT_AR : DEFAULT_WHATSAPP_TEXT))
 }
 
 // At least two characters and no digits or symbols, so names in any script
@@ -56,7 +69,7 @@ export function normalizePhone(phone, country)
 export function openWhatsApp(text, method = 'form')
 {
     trackLead(method)
-    const url = whatsappUrl(text)
+    const url = whatsappUrl(withAdSource(text))
     const opened = window.open(url, '_blank')
     if (opened) opened.opener = null
     else window.location.href = url
