@@ -9,7 +9,7 @@
 // Google Ads (CONSENT_VERSION 2, from 14 Dec 2026): an older "accept" covered Analytics
 // only. Ads never gets ad_personalization, so no audiences, and enhanced conversions
 // are off in the account, so nothing typed into a form is sent.
-export const MEASUREMENT_ID = 'G-542B109XJK'
+export const MEASUREMENT_ID = 'G-NQ1BTT4DRZ'
 export const ADS_ID = 'AW-18623895727'
 const ADS_LEAD = `${ADS_ID}/EtprCPaUp8wdEK-xyLBF`
 const CONSENT_VERSION = 2
