@@ -10,6 +10,8 @@ import { TEAM_CHANGES, blogSlug, legacySlug, sentenceList, sortCredentials, ther
 import { bookingMessage, isValidName, isValidPhone, normalizePhone, openWhatsApp, sendEmailCopy } from '../../utils/contact'
 import PhoneField from '../PhoneField'
 import FoundUsField from '../Booking/FoundUsField'
+import DateTimePicker from '../Booking/DateTimePicker'
+import { formatSlot } from '../../utils/bookingTime'
 import SafeImage from '../SafeImage'
 import FormNotice from '../FormNotice'
 import ServiceDetails from '../Services/ServiceDetails'
@@ -18,7 +20,6 @@ const colors = ['#F9F3D0', '#FFDEB5', '#D6DCA2']
 // const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 // const therapyTypes = ['Individual Therapy', 'Group Therapy', 'Child Therapy']
 // const slots = ['7:00AM-8:00AM', '7:00AM-8:00AM', '7:00AM-8:00AM', '7:00AM-8:00AM', '7:00AM-8:00AM', '7:00AM-8:00AM']
-const days = ['Any day', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 
 export default function Therapist()
@@ -38,7 +39,7 @@ export default function Therapist()
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [email, setEmail] = useState('')
-    const [day, setDay] = useState('Any day')
+    const [slot, setSlot] = useState({ date: '', hour: '' })
     const [prefWay, setPrefWay] = useState('WhatsApp')
     const [number, setNumber] = useState('')
     const [foundUs, setFoundUs] = useState('')
@@ -79,20 +80,20 @@ export default function Therapist()
         e.preventDefault();
         if(canRequest)
         {
-            openWhatsApp(bookingMessage({ firstName, lastName, number, email, location, day, reach: prefWay, therapist: selectedTherapist.name, foundUs }),'therapist_profile_form')
+            openWhatsApp(bookingMessage({ firstName, lastName, number, email, location, slot, reach: prefWay, therapist: selectedTherapist.name, foundUs }),'therapist_profile_form')
             sendEmailCopy(process.env.REACT_APP_templateBook_id, form.current)
             setSucc(true)
             setFirstName('')
             setLastName('')
             setEmail('')
             setNumber('')
+            setSlot({ date: '', hour: '' })
         }
         else
         {
             setErr(true)
         }
     };
-    const daysOptions = days.map(day => <option value={day} key={day}>{day}</option>)
 
     const services = (selectedTherapist.clientele || []).map((service) => <div key={service} className='TherapistProfileService'>{service}</div>)
 
@@ -166,7 +167,7 @@ export default function Therapist()
                         {services}
                     </div>
                     <div className='TherapistProfileButton'>
-                        <button onClick={() => navigate('/book')}>REQUEST A BOOKING</button>
+                        <button onClick={() => navigate('/book', { state: { therapist: selectedTherapist.name } })}>REQUEST A BOOKING</button>
                     </div>
                 </div>
             </div>
@@ -231,9 +232,12 @@ export default function Therapist()
                         <button type='button' className={location === 'At The Center' ? 'BookSessionLocationSelectedButton' : 'BookSessionLocationNotSelectedButton'} onClick={() => setLocation('At The Center')}>At The Center</button>
                     </div>
                 </div>
+                <div className='BookingCalendarTitle'>Day and Time</div>
+                <DateTimePicker value={slot} onChange={(next) => { setSlot(next); setErr(false); setSucc(false) }} />
                 {/*//@ts-ignore*/}
                 <form ref={form} onSubmit={sendRequest} style={{ height: '40vh', gridTemplateRows: '1fr 1fr 1fr' }} className='BookSessionInfo'>
                     <input hidden={true} readOnly value={location} name='location' />
+                    <input hidden={true} readOnly value={formatSlot(slot)} name='day' />
                     <input hidden={true} readOnly value={number} name='number' />
                     <input hidden={true} readOnly value={selectedTherapist.name} name='therapist' />
                     <div className='BookSessionInfoCredentials BookSessionInfoFirstName'>
@@ -277,13 +281,7 @@ export default function Therapist()
                             }}
                         />
                     </div>
-                    <div className='BookSessionInfoCredentials BookSessionInfoEmail'>
-                        <label htmlFor='Day'>Day</label>
-                        <select onChange={changed(setDay)} value={day} id='Day' name='day'>
-                            {daysOptions}
-                        </select>
-                    </div>
-                    <div style={{ gridColumn: '3 / span 2' }} className='BookSessionInfoCredentials BookSessionInfoEmail'>
+                    <div style={{ gridColumn: '1 / span 4' }} className='BookSessionInfoCredentials BookSessionInfoEmail'>
                         <label htmlFor='Reach'>How Do We Reach You?</label>
                         <select onChange={changed(setPrefWay)} value={prefWay} id='Reach' name='reach'>
                             <option value='WhatsApp'>WhatsApp</option>

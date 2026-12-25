@@ -1,6 +1,7 @@
 import emailjs from '@emailjs/browser'
 import { DEFAULT_WHATSAPP_TEXT, DEFAULT_WHATSAPP_TEXT_AR, SITE, foundUsLabel, whatsappUrl, writesArabic } from '../seo/meta.mjs'
 import { trackLead } from '../analytics'
+import { formatSlot } from './bookingTime'
 
 // The browser lists Arabic first. A chat started without typing anything (the
 // WhatsApp button, links in the text) then opens with an Arabic first message.
@@ -106,11 +107,10 @@ function leftToRight(text)
 }
 
 // The booking forms' choices as they read in an Arabic message.
-const DAYS_AR = { 'Any day': 'أي يوم', Sunday: 'الأحد', Monday: 'الاثنين', Tuesday: 'الثلاثاء', Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة', Saturday: 'السبت' }
 const REACH_AR = { WhatsApp: 'واتساب', Email: 'البريد الإلكتروني', Call: 'مكالمة هاتفية' }
 
 // Someone who types their name in Arabic gets the whole message in Arabic.
-export function bookingMessage({ firstName, lastName, number, email, location, day, reach, therapist, foundUs })
+export function bookingMessage({ firstName, lastName, number, email, location, slot, reach, therapist, foundUs })
 {
     const name = `${firstName || ''} ${lastName || ''}`.trim()
     if (writesArabic([firstName, lastName], browserArabic()))
@@ -121,7 +121,7 @@ export function bookingMessage({ firstName, lastName, number, email, location, d
         if (email) lines.push(`البريد الإلكتروني: ${leftToRight(email)}`)
         lines.push(`الجلسة: ${location === 'Online' ? 'أونلاين' : 'في المركز بالقاهرة الجديدة'}`)
         if (therapist) lines.push(`الحجز مع: ${therapist}`)
-        if (day) lines.push(`اليوم المفضل: ${DAYS_AR[day] || day}`)
+        lines.push(`الموعد المطلوب: ${formatSlot(slot, true)}`)
         if (reach) lines.push(`التواصل معي عبر: ${REACH_AR[reach] || reach}`)
         if (foundUs) lines.push(`عرفتكم عن طريق: ${foundUsLabel(foundUs, true)}`)
         return lines.join('\n')
@@ -132,7 +132,7 @@ export function bookingMessage({ firstName, lastName, number, email, location, d
     if (email) lines.push(`Email: ${email}`)
     lines.push(`Session: ${location === 'Online' ? 'Online' : 'At the center in New Cairo'}`)
     if (therapist) lines.push(`Therapist: ${therapist}`)
-    if (day) lines.push(`Preferred day: ${day}`)
+    lines.push(`Requested time: ${formatSlot(slot)}`)
     if (reach) lines.push(`Contact me by: ${reach}`)
     if (foundUs) lines.push(`Found you through: ${foundUsLabel(foundUs)}`)
     return lines.join('\n')

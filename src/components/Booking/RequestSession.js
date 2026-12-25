@@ -1,4 +1,7 @@
 import React, { useState, useRef } from 'react'
+import { useSelector } from 'react-redux'
+import { useLocation } from 'react-router-dom'
+import { selectedTherapists } from '../../app/therapists/therapistsSlice'
 import PagesHeader from '../PagesHeader/PagesHeader'
 import useSeo from '../../seo/useSeo';
 import { INTROS, PAGES, SITE, pageLd } from '../../seo/meta.mjs';
@@ -6,9 +9,10 @@ import { bookingMessage, chatUrl, isValidName, isValidPhone, normalizePhone, ope
 import PhoneField from '../PhoneField';
 import FormNotice from '../FormNotice';
 import FoundUsField from './FoundUsField';
+import DateTimePicker from './DateTimePicker';
+import { formatSlot } from '../../utils/bookingTime';
 import SafetyNote from '../SafetyNote';
 
-const days = ['Any day', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 export default function BookSession()
 {
@@ -17,10 +21,13 @@ export default function BookSession()
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [email, setEmail] = useState('')
-    const [day, setDay] = useState('Any day')
+    const [slot, setSlot] = useState({ date: '', hour: '' })
     const [prefWay, setPrefWay] = useState('WhatsApp')
     const [number, setNumber] = useState('')
     const [foundUs, setFoundUs] = useState('')
+    // A therapist's "Request a booking" button hands their name over.
+    const [therapist, setTherapist] = useState(useLocation().state?.therapist || '')
+    const therapists = useSelector(selectedTherapists)
 
     const [location, setLocation] = useState('At The Center')
 
@@ -43,13 +50,14 @@ export default function BookSession()
         e.preventDefault();
         if(canRequest)
         {
-            openWhatsApp(bookingMessage({ firstName, lastName, number, email, location, day, reach: prefWay, foundUs }), 'booking_form')
+            openWhatsApp(bookingMessage({ firstName, lastName, number, email, location, slot, reach: prefWay, therapist, foundUs }), 'booking_form')
             sendEmailCopy(process.env.REACT_APP_templateBook_id, form.current)
             setSucc(true)
             setFirstName('')
             setLastName('')
             setEmail('')
             setNumber('')
+            setSlot({ date: '', hour: '' })
         }
         else
         {
@@ -57,7 +65,6 @@ export default function BookSession()
         }
     };
 
-    const daysOptions = days.map(day => <option value={day} key={day}>{day}</option>)
 
     const error = (
         <FormNotice>
@@ -93,10 +100,13 @@ export default function BookSession()
                         <button type='button' className={location === 'At The Center' ? 'BookSessionLocationSelectedButton' : 'BookSessionLocationNotSelectedButton'} onClick={() => setLocation('At The Center')}>At The Center</button>
                     </div>
                 </div>
+                <div className='BookingCalendarTitle'>Day and Time</div>
+                <DateTimePicker value={slot} onChange={(next) => { setSlot(next); setErr(false); setSucc(false) }} />
                 {/*//@ts-ignore*/}
                 <form ref={form} onSubmit={sendRequest} style={{ height: '40vh', gridTemplateRows: '1fr 1fr 1fr' }} className='BookSessionInfo'>
                     <input hidden={true} readOnly value={number} name='number' />
                     <input hidden={true} readOnly value={location} name='location' />
+                    <input hidden={true} readOnly value={formatSlot(slot)} name='day' />
                     <div className='BookSessionInfoCredentials BookSessionInfoFirstName'>
                         <label htmlFor='FirstName'>First Name</label>
                         <input onChange={changed(setFirstName)} value={firstName} placeholder='First Name...' id='FirstName' type='text' name='firstname' autoComplete='given-name' />
@@ -139,9 +149,10 @@ export default function BookSession()
                         {/* <input onChange={(e) => setNumber(e.target.value)} placeholder='Number...' id='Number' type='tel' /> */}
                     </div>
                     <div className='BookSessionInfoCredentials BookSessionInfoEmail'>
-                        <label htmlFor='Day'>Day</label>
-                        <select onChange={changed(setDay)} value={day} id='Day' name='day'>
-                            {daysOptions}
+                        <label htmlFor='Therapist'>Therapist</label>
+                        <select onChange={changed(setTherapist)} value={therapist} id='Therapist' name='therapist'>
+                            <option value=''>Help me choose</option>
+                            {therapists.map(({ id, name }) => <option value={name} key={id}>{name}</option>)}
                         </select>
                     </div>
                     <div className='BookSessionInfoCredentials BookSessionInfoReach'>

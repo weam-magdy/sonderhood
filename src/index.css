@@ -7721,3 +7721,136 @@ body.ConsentOpen .FooterDetails
 	font-size: 18px;
 	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
+
+/* The booking calendar, on /book and the therapist pages */
+.BookingCalendarTitle
+{
+	margin: 0 5% 12px;
+	color: var(--Sonder-olive, #464834);
+	font-family: Arial;
+	font-size: max(16px, 1.2vw);
+	font-weight: 700;
+}
+
+.BookingCalendar
+{
+	margin: 0 5% 32px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px 5%;
+	color: var(--Sonder-olive, #464834);
+	font-family: Arial;
+}
+
+.BookingCalendarMonth, .BookingCalendarTimes
+{
+	flex: 1 1 280px;
+	min-width: 0;
+}
+
+.BookingCalendar button
+{
+	min-height: 44px;
+	padding: 0;
+	background: transparent;
+	border: 1px solid #90946B;
+	border-radius: 0;
+	color: var(--Sonder-olive, #464834);
+	font-family: Arial;
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.BookingCalendar button:disabled
+{
+	border-color: transparent;
+	opacity: 0.35;
+	cursor: default;
+}
+
+.BookingCalendar button.BookingCalendarSelected
+{
+	background: var(--Sonder-olive, #464834);
+	border-color: var(--Sonder-olive, #464834);
+	color: var(--Sonder-yellow, #F9F3D0);
+	font-weight: 700;
+}
+
+.BookingCalendarHeader
+{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 8px;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.BookingCalendarHeader button
+{
+	width: 44px;
+	font-size: 24px;
+}
+
+.BookingCalendarGrid
+{
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 4px;
+}
+
+.BookingCalendarWeekday
+{
+	padding: 4px 0;
+	font-size: 13px;
+	text-align: center;
+}
+
+.BookingCalendarTimesTitle
+{
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	margin-bottom: 8px;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.BookingCalendarHours
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+	gap: 8px;
+}
+
+.BookingCalendarNote
+{
+	margin: 16px 0 0;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+/* Wide screens: with the calendar the therapist page's form is taller than the photo, so the
+   form sets the section's height and the photo fills behind it (phones already do this). */
+@media (min-width: 901px)
+{
+	.TherapistBookSessionImage
+	{
+		position: absolute;
+		inset: 0 auto 0 0;
+	}
+
+	.TherapistBookSession .BookSession
+	{
+		position: relative;
+		top: auto;
+		left: auto;
+		height: auto;
+		margin: 5% 15% 5% 45%;
+	}
+
+	.TherapistBookSession .BookSession .BookSessionLocation
+	{
+		margin-bottom: 20px;
+	}
+}

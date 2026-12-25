@@ -829,7 +829,7 @@ export const INTROS = {
     ],
     // Phrases in the contact intro that open other pages (src/components/LinkedText.js).
     contactLinks: { 'our therapy center in New Cairo': NEW_CAIRO.path, 'online therapy': '/services/online-therapy' },
-    book: 'Choose a session online or at our center in New Cairo. Your request opens in WhatsApp, ready to send to us, or message us directly at',
+    book: 'Pick a day and time for a session online or at our center in New Cairo. Your request opens in WhatsApp, ready to send, and we confirm your time there. Or message us directly at',
     finder: 'Answer a few quick questions and we will suggest therapists from our team who work with what you are going through. Your answers then open in WhatsApp as your first message to us, so we can reply and help you book.',
 }
 
